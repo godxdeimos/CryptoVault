@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block title %}Decrypt File | CryptoVault{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <div class="card-icon">🔓</div>
+
+    <h1>Decrypt Your File</h1>
+
+    <p>Restore your original protected file.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Select Encrypted File</label>
+
+        <div class="upload-area">
+
+            <div class="card-icon">🔐</div>
+
+            <input type="file"
+                   name="file"
+                   accept=".enc"
+                   required>
+
+            <p>Select a CryptoVault .enc file</p>
+
+        </div>
+
+        <label>Decryption Password</label>
+
+        <input type="password"
+               name="password"
+               placeholder="Enter the original password"
+               maxlength="1024"
+               required>
+
+        <button type="submit" class="btn blue full">
+            🔓 Decrypt & Download
+        </button>
+
+    </form>
+
+    <div class="notice">
+        Incorrect passwords and modified encrypted files
+        will be rejected.
+    </div>
+
+</div>
+
+{% endblock %}

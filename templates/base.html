@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CryptoVault{% endblock %}</title>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}">
+    </script>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body class="cv-app">
+
+{% if current_user.is_authenticated %}
+
+<div class="cv-layout">
+
+    <!-- Sidebar -->
+
+    <aside class="cv-sidebar">
+
+        <a href="{{ url_for('home') }}"
+           class="cv-brand">
+
+            <span class="cv-logo">◆</span>
+
+            <div>
+                <strong>CryptoVault</strong>
+                <small>SECURITY WORKSPACE</small>
+            </div>
+
+        </a>
+
+        <p class="cv-menu-label">WORKSPACE</p>
+
+        <nav class="cv-navigation">
+
+            {% set menu = [
+                ('home', '◫', 'Dashboard'),
+                ('encrypt', '🔒', 'Encrypt File'),
+                ('decrypt', '🔓', 'Decrypt File'),
+                ('history', '◷', 'Activity History'),
+                ('security.tools', '⚙', 'Security Tools'),
+                ('security.dashboard', '🛡', 'Security Center')
+            ] %}
+
+            {% for endpoint, icon, label in menu %}
+
+            <a href="{{ url_for(endpoint) }}"
+               class="cv-nav-link {% if request.endpoint == endpoint %}active{% endif %}"
+               {% if request.endpoint == endpoint %}
+               aria-current="page"
+               {% endif %}>
+
+                <span class="cv-nav-icon">{{ icon }}</span>
+
+                <span>{{ label }}</span>
+
+            </a>
+
+            {% endfor %}
+
+        </nav>
+
+        <div class="cv-sidebar-bottom">
+
+            <div class="cv-system-info">
+
+                <span class="cv-online-dot"></span>
+
+                Local Mode
+
+                <small> AES-256-GCM Engine </small>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('auth.logout') }}"
+                  class="logout-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="cv-logout">
+
+                    ↪ Sign Out
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Workspace -->
+
+    <div class="cv-workspace">
+
+        <header class="cv-topbar">
+
+            <div>
+
+                <strong>Security Workspace</strong>
+
+                <small>Private local environment</small>
+
+            </div>
+
+            <div class="cv-topbar-actions">
+
+                <button type="button"
+                        class="cv-theme-button"
+                        data-theme-toggle>
+
+                    Light Mode
+
+                </button>
+
+                <div class="cv-profile">
+
+                    <span class="cv-avatar">
+                        {{ current_user.username[0]|upper }}
+                    </span>
+
+                    <div>
+
+                        <strong>{{ current_user.username }}</strong>
+
+                        <small>Vault User</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+{% else %}
+
+<div class="cv-guest-layout">
+
+    <header class="cv-topbar">
+
+        <a href="{{ url_for('auth.login') }}"
+           class="cv-brand">
+
+            <span class="cv-logo">◆</span>
+
+            <strong>CryptoVault</strong>
+
+        </a>
+
+        <div class="cv-topbar-actions">
+
+            <a href="{{ url_for('auth.login') }}">
+                Login
+            </a>
+
+            <a href="{{ url_for('auth.register') }}">
+                Register
+            </a>
+
+            <button type="button"
+                    class="cv-theme-button"
+                    data-theme-toggle>
+
+                Light Mode
+
+            </button>
+
+        </div>
+
+    </header>
+
+    <div class="cv-workspace">
+
+{% endif %}
+
+
+    <!-- Page Content -->
+
+    <main class="container cv-content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="alert {{ category }}"
+                     role="status">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="cv-footer">
+
+        CryptoVault | Security Workspace
+
+        <p>AES-256-GCM · PBKDF2-SHA256 · Security Monitoring</p>
+
+    </footer>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}">
+</script>
+
+<script src="{{ url_for('static', filename='js/security.js') }}">
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,529 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CryptoVault{% endblock %}
+
+{% block content %}
+
+{% set total = successful + failed %}
+
+{% set success_rate = (
+    successful / total * 100
+) if total else 0 %}
+
+{% set encrypt_share = (
+    encrypted / successful * 100
+) if successful else 0 %}
+
+{% set decrypt_share = (
+    decrypted / successful * 100
+) if successful else 0 %}
+
+
+<!-- Welcome Section -->
+
+<section class="cv-welcome">
+
+    <div>
+
+        <span class="cv-eyebrow">
+            SECURITY OVERVIEW
+        </span>
+
+        <h1>Welcome back, {{ current_user.username }}</h1>
+
+        <p>
+            Monitor your file operations and manage
+            your secure workspace.
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('encrypt') }}"
+       class="btn">
+
+        + Encrypt New File
+
+    </a>
+
+</section>
+
+
+<!-- Statistics -->
+
+<div class="stats-grid cv-stats">
+
+    <article class="stat-card teal">
+
+        <span class="cv-stat-icon">🔒</span>
+
+        <p>Files Encrypted</p>
+
+        <h2>{{ encrypted }}</h2>
+
+        <small>Successful encryptions</small>
+
+    </article>
+
+    <article class="stat-card blue-stat">
+
+        <span class="cv-stat-icon">🔓</span>
+
+        <p>Files Decrypted</p>
+
+        <h2>{{ decrypted }}</h2>
+
+        <small>Successful decryptions</small>
+
+    </article>
+
+    <article class="stat-card green">
+
+        <span class="cv-stat-icon">✓</span>
+
+        <p>Successful Operations</p>
+
+        <h2>{{ successful }}</h2>
+
+        <small>Completed operations</small>
+
+    </article>
+
+    <article class="stat-card red">
+
+        <span class="cv-stat-icon">⚠</span>
+
+        <p>Failed Operations</p>
+
+        <h2>{{ failed }}</h2>
+
+        <small>Recorded failures</small>
+
+    </article>
+
+</div>
+
+
+<!-- Analytics -->
+
+<div class="cv-analytics-grid">
+
+    <!-- Weekly Chart -->
+
+    <section class="dashboard-panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h2>Weekly Activity</h2>
+
+                <p>Successful operations in the last 7 days</p>
+
+            </div>
+
+            <span class="cv-tag">7 DAYS</span>
+
+        </div>
+
+        <div class="chart-legend">
+
+            <span>
+                <i class="legend-encrypt"></i>
+                Encryption
+            </span>
+
+            <span>
+                <i class="legend-decrypt"></i>
+                Decryption
+            </span>
+
+        </div>
+
+        <div class="activity-chart">
+
+            {% for day in weekly %}
+
+            <div class="chart-column">
+
+                <div class="chart-bars">
+
+                    <div class="chart-bar encrypt-bar"
+                         data-height="{{ day.encrypt_height }}"
+                         title="{{ day.encrypted }} encryptions">
+
+                        {% if day.encrypted %}
+                            <span>{{ day.encrypted }}</span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="chart-bar decrypt-bar"
+                         data-height="{{ day.decrypt_height }}"
+                         title="{{ day.decrypted }} decryptions">
+
+                        {% if day.decrypted %}
+                            <span>{{ day.decrypted }}</span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <small>{{ day.label }}</small>
+
+                <small>{{ day.date }}</small>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Success Rate -->
+
+    <section class="dashboard-panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h2>Operation Success Rate</h2>
+
+                <p>All recorded operations</p>
+
+            </div>
+
+        </div>
+
+        <div class="cv-ring-container">
+
+            <svg viewBox="0 0 160 160"
+                 class="cv-ring"
+                 role="img"
+                 aria-label="Operation success rate">
+
+                <circle cx="80"
+                        cy="80"
+                        r="65"
+                        class="cv-ring-track">
+                </circle>
+
+                <circle cx="80"
+                        cy="80"
+                        r="65"
+                        pathLength="100"
+                        stroke-dasharray="{{ success_rate }} 100"
+                        transform="rotate(-90 80 80)"
+                        class="cv-ring-progress">
+                </circle>
+
+                <text x="80"
+                      y="78"
+                      class="cv-ring-value"
+                      text-anchor="middle">
+
+                    {% if total %}
+                        {{ "%.1f"|format(success_rate) }}%
+                    {% else %}
+                        N/A
+                    {% endif %}
+
+                </text>
+
+                <text x="80"
+                      y="98"
+                      class="cv-ring-label"
+                      text-anchor="middle">
+
+                    Success Rate
+
+                </text>
+
+            </svg>
+
+        </div>
+
+        <div class="cv-summary-row">
+
+            <span>Total Operations</span>
+
+            <strong>{{ total }}</strong>
+
+        </div>
+
+        <div class="cv-summary-row">
+
+            <span>Successful</span>
+
+            <strong class="cv-positive">
+                {{ successful }}
+            </strong>
+
+        </div>
+
+        <div class="cv-summary-row">
+
+            <span>Failed</span>
+
+            <strong class="cv-negative">
+                {{ failed }}
+            </strong>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- Distribution and Quick Actions -->
+
+<div class="cv-analytics-grid">
+
+    <section class="dashboard-panel">
+
+        <div class="panel-heading">
+
+            <h2>Operation Distribution</h2>
+
+        </div>
+
+        <div class="cv-summary-row">
+
+            <span>Encryption</span>
+
+            <strong>{{ "%.1f"|format(encrypt_share) }}%</strong>
+
+        </div>
+
+        <progress class="cv-progress encrypt-progress"
+                  value="{{ encrypt_share }}"
+                  max="100">
+        </progress>
+
+        <div class="cv-summary-row">
+
+            <span>Decryption</span>
+
+            <strong>{{ "%.1f"|format(decrypt_share) }}%</strong>
+
+        </div>
+
+        <progress class="cv-progress decrypt-progress"
+                  value="{{ decrypt_share }}"
+                  max="100">
+        </progress>
+
+        <p class="history-note">
+
+            Based on successfully completed operations.
+
+        </p>
+
+    </section>
+
+
+    <section class="dashboard-panel">
+
+        <div class="panel-heading">
+
+            <h2>Quick Actions</h2>
+
+        </div>
+
+        <div class="cv-quick-actions">
+
+            <a href="{{ url_for('encrypt') }}">
+                🔒 Encrypt File
+            </a>
+
+            <a href="{{ url_for('decrypt') }}">
+                🔓 Decrypt File
+            </a>
+
+            <a href="{{ url_for('security.tools') }}">
+                ⚙ Security Tools
+            </a>
+
+            <a href="{{ url_for('security.dashboard') }}">
+                🛡 Security Center
+            </a>
+
+            <a href="{{ url_for('export_history') }}">
+                ↓ Export CSV Report
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- Recent Activity -->
+
+<section class="dashboard-panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h2>Recent Activity</h2>
+
+            <p>Your latest file operations</p>
+
+        </div>
+
+        <a href="{{ url_for('history') }}"
+           class="text-link">
+
+            View All →
+
+        </a>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="activity-table">
+
+            <thead>
+
+                <tr>
+                    <th>File Name</th>
+                    <th>Operation</th>
+                    <th>Size</th>
+                    <th>Status</th>
+                    <th>Date & Time (IST)</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for record in recent %}
+
+                <tr>
+
+                    <td>
+
+                        {{ record.original_filename
+                           or record.encrypted_filename
+                           or "Unknown" }}
+
+                    </td>
+
+                    <td>{{ record.operation_type }}</td>
+
+                    <td>{{ record.file_size|filesize }}</td>
+
+                    <td>
+
+                        <span class="status-badge {{ record.operation_status|lower }}">
+
+                            {{ record.operation_status }}
+
+                        </span>
+
+                    </td>
+
+                    <td>{{ record.created_at|localtime }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="empty-state">
+
+                        No activity recorded yet.
+                        Encrypt a file to get started.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Security Configuration -->
+
+<section class="dashboard-panel">
+
+    <div class="panel-heading">
+
+        <h2>Security Configuration</h2>
+
+        <span class="cv-tag">LOCAL MODE</span>
+
+    </div>
+
+    <div class="security-control-grid">
+
+        <div class="security-control">
+
+            <strong>Encryption Engine</strong>
+
+            <span>AES-256-GCM</span>
+
+        </div>
+
+        <div class="security-control">
+
+            <strong>Password Hashing</strong>
+
+            <span>scrypt</span>
+
+        </div>
+
+        <div class="security-control">
+
+            <strong>Key Derivation</strong>
+
+            <span>PBKDF2-HMAC-SHA256</span>
+
+        </div>
+
+        <div class="security-control">
+
+            <strong>Session Timeout</strong>
+
+            <span>15 Minutes</span>
+
+        </div>
+
+        <div class="security-control">
+
+            <strong>Authentication</strong>
+
+            <span>Login Required</span>
+
+        </div>
+
+        <div class="security-control">
+
+            <strong>Security Auditing</strong>
+
+            <span>SQLite Event Logs</span>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block title %}Security Tools | CryptoVault{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <span class="security-label">
+        CYBERSECURITY TOOLKIT
+    </span>
+
+    <h1>Security Tools</h1>
+
+    <p>Generate secure passwords and verify file integrity.</p>
+
+</section>
+
+<div class="tools-grid">
+
+    <!-- Password Generator -->
+
+    <section class="dashboard-panel tool-card">
+
+        <div class="card-icon">🔑</div>
+
+        <h2>Secure Password Generator</h2>
+
+        <p class="tool-description">
+            Generate cryptographically random passwords
+            directly in your browser.
+        </p>
+
+        <label for="password-length">
+            Password Length:
+            <span id="length-value">24</span>
+        </label>
+
+        <input type="range"
+               id="password-length"
+               min="16"
+               max="64"
+               value="24">
+
+        <label for="generated-password">
+            Generated Password
+        </label>
+
+        <input type="text"
+               id="generated-password"
+               autocomplete="off"
+               spellcheck="false"
+               placeholder="Click Generate Password"
+               readonly>
+
+        <div class="tool-actions">
+
+            <button type="button"
+                    id="generate-password"
+                    class="btn">
+
+                Generate Password
+
+            </button>
+
+            <button type="button"
+                    id="copy-password"
+                    class="btn secondary-btn">
+
+                Copy
+
+            </button>
+
+        </div>
+
+        <p id="generator-status"
+           class="tool-status"
+           role="status">
+        </p>
+
+        <div class="notice">
+            Generated passwords are not sent to
+            the CryptoVault server.
+        </div>
+
+    </section>
+
+
+    <!-- File Integrity Checker -->
+
+    <section class="dashboard-panel tool-card">
+
+        <div class="card-icon">🛡️</div>
+
+        <h2>SHA-256 Integrity Checker</h2>
+
+        <p class="tool-description">
+            Calculate a file hash and compare it
+            with a trusted SHA-256 checksum.
+        </p>
+
+        <label for="hash-file">Select File</label>
+
+        <div class="upload-area">
+
+            <input type="file"
+                   id="hash-file">
+
+            <p>Maximum file size: 16 MB</p>
+
+        </div>
+
+        <button type="button"
+                id="calculate-hash"
+                class="btn full">
+
+            Calculate SHA-256
+
+        </button>
+
+        <label for="hash-output">
+            Calculated SHA-256 Hash
+        </label>
+
+        <textarea id="hash-output"
+                  rows="3"
+                  readonly
+                  spellcheck="false"
+                  placeholder="File hash appears here">
+        </textarea>
+
+        <label for="expected-hash">
+            Expected SHA-256 Hash
+        </label>
+
+        <input type="text"
+               id="expected-hash"
+               maxlength="64"
+               autocomplete="off"
+               spellcheck="false"
+               placeholder="Enter trusted SHA-256 hash">
+
+        <button type="button"
+                id="compare-hash"
+                class="btn blue full">
+
+            Verify File Integrity
+
+        </button>
+
+        <p id="hash-status"
+           class="tool-status"
+           role="status">
+        </p>
+
+        <div class="notice">
+            File hashing happens in your browser.
+            Your file is not uploaded to the server.
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

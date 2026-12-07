@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block title %}Activity History | CryptoVault{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <span class="security-label">
+        SECURITY ACTIVITY LOG
+    </span>
+
+    <h1>Operation History</h1>
+
+    <p>Review your encryption and decryption activities.</p>
+
+</section>
+
+<section class="dashboard-panel">
+
+    <div class="panel-heading">
+
+        <div>
+            <h2>File Operations</h2>
+            <p>{{ total }} matching records</p>
+        </div>
+
+        <a href="{{ url_for(
+            'export_history',
+            search=request.args.get('search', ''),
+            operation=request.args.get('operation', ''),
+            status=request.args.get('status', '')
+        ) }}" class="btn export-btn">
+
+            ↓ Export CSV
+
+        </a>
+
+    </div>
+
+
+    <!-- Search and Filters -->
+
+    <form method="GET"
+          action="{{ url_for('history') }}"
+          class="filter-form">
+
+        <input type="search"
+               name="search"
+               placeholder="Search filename..."
+               value="{{ request.args.get('search', '') }}">
+
+        <select name="operation">
+
+            <option value="">All Operations</option>
+
+            {% for option in ["Encrypt", "Decrypt"] %}
+
+            <option value="{{ option }}"
+                {% if request.args.get('operation') == option %}
+                    selected
+                {% endif %}>
+                {{ option }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <select name="status">
+
+            <option value="">All Status</option>
+
+            {% for option in ["Success", "Failed"] %}
+
+            <option value="{{ option }}"
+                {% if request.args.get('status') == option %}
+                    selected
+                {% endif %}>
+                {{ option }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="btn">
+            Filter
+        </button>
+
+        <a href="{{ url_for('history') }}"
+           class="btn secondary-btn">
+            Reset
+        </a>
+
+    </form>
+
+
+    <!-- History Table -->
+
+    <div class="table-wrapper">
+
+        <table class="activity-table">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Original File</th>
+                    <th>Encrypted File</th>
+                    <th>Operation</th>
+                    <th>Size</th>
+                    <th>Algorithm</th>
+                    <th>Status</th>
+                    <th>Date & Time (IST)</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+
+                    <td>{{ record.id }}</td>
+
+                    <td>
+                        {{ record.original_filename or "—" }}
+                    </td>
+
+                    <td>
+                        {{ record.encrypted_filename or "—" }}
+                    </td>
+
+                    <td>{{ record.operation_type }}</td>
+
+                    <td>{{ record.file_size|filesize }}</td>
+
+                    <td>{{ record.algorithm }}</td>
+
+                    <td>
+                        <span class="status-badge {{ record.operation_status|lower }}">
+                            {{ record.operation_status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ record.created_at|localtime }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        No matching operations found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p class="history-note">
+        Latest 100 matching records displayed.
+        CSV export supports up to 10,000 matching records.
+    </p>
+
+</section>
+
+{% endblock %}

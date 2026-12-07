@@ -1,0 +1,240 @@
+
+{% extends "base.html" %}
+
+{% block title %}Security Dashboard | CryptoVault{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <span class="security-label">
+        SECURITY MONITORING
+    </span>
+
+    <h1>Security Operations Center</h1>
+
+    <p>
+        Monitor authentication and security activity
+        associated with your account.
+    </p>
+
+</section>
+
+
+<!-- Security Statistics -->
+
+<div class="stats-grid">
+
+    <div class="stat-card green">
+
+        <span class="stat-icon">✓</span>
+
+        <p>Successful Logins</p>
+
+        <h2>{{ stats.successful }}</h2>
+
+        <small>Successful authentication events</small>
+
+    </div>
+
+    <div class="stat-card red">
+
+        <span class="stat-icon">⚠</span>
+
+        <p>Failed Logins</p>
+
+        <h2>{{ stats.failed }}</h2>
+
+        <small>Incorrect login attempts</small>
+
+    </div>
+
+    <div class="stat-card amber">
+
+        <span class="stat-icon">🛡️</span>
+
+        <p>Blocked Attempts</p>
+
+        <h2>{{ stats.blocked }}</h2>
+
+        <small>Login rate-limit events</small>
+
+    </div>
+
+    <div class="stat-card blue-stat">
+
+        <span class="stat-icon">⏱️</span>
+
+        <p>Session Expirations</p>
+
+        <h2>{{ stats.expired }}</h2>
+
+        <small>Inactive sessions detected</small>
+
+    </div>
+
+</div>
+
+
+<!-- Security Controls -->
+
+<section class="dashboard-panel">
+
+    <div class="panel-heading">
+
+        <h2>Security Configuration</h2>
+
+    </div>
+
+    <div class="security-control-grid">
+
+        <div class="security-control">
+            <strong>File Encryption</strong>
+            <span>AES-256-GCM</span>
+        </div>
+
+        <div class="security-control">
+            <strong>Password Hashing</strong>
+            <span>scrypt</span>
+        </div>
+
+        <div class="security-control">
+            <strong>Key Derivation</strong>
+            <span>PBKDF2-SHA256</span>
+        </div>
+
+        <div class="security-control">
+            <strong>Account Login Limit</strong>
+            <span>5 failures per 15 minutes</span>
+        </div>
+
+        <div class="security-control">
+            <strong>Session Timeout</strong>
+            <span>15 minutes of inactivity</span>
+        </div>
+
+        <div class="security-control">
+            <strong>CSRF Protection</strong>
+            <span>Enabled</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Audit Event Table -->
+
+<section class="dashboard-panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h2>Security Audit Logs</h2>
+
+            <p>Latest 100 events for your account</p>
+
+        </div>
+
+        <a href="{{ url_for('security.dashboard') }}"
+           class="btn secondary-btn">
+
+            Refresh
+
+        </a>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="activity-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Event ID</th>
+
+                    <th>Security Event</th>
+
+                    <th>Severity</th>
+
+                    <th>Date & Time (IST)</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for event in events %}
+
+                <tr>
+
+                    <td>#{{ event.id }}</td>
+
+                    <td>
+
+                        {{ labels.get(
+                            event.event_type,
+                            event.event_type
+                        ) }}
+
+                    </td>
+
+                    <td>
+
+                        {% if event.event_type == "login_blocked" %}
+
+                            <span class="status-badge warning-event">
+                                Warning
+                            </span>
+
+                        {% elif event.event_type.endswith("_failed") %}
+
+                            <span class="status-badge failed">
+                                Failure
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-badge info-event">
+                                Info
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ event.created_at|localtime }}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="4" class="empty-state">
+
+                        No security events recorded yet.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

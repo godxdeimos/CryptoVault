@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register | CryptoVault{% endblock %}
+
+{% block content %}
+
+<div class="form-card auth-card">
+
+    <div class="auth-heading">
+
+        <div class="card-icon">👤</div>
+
+        <h1>Create Account</h1>
+
+        <p>Start protecting your digital files.</p>
+
+    </div>
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="username">Username</label>
+
+        <input type="text"
+               id="username"
+               name="username"
+               placeholder="Enter your username"
+               minlength="3"
+               maxlength="100"
+               required>
+
+        <label for="email">Email Address</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               placeholder="Enter your email"
+               maxlength="150"
+               autocomplete="email"
+               required>
+
+        <label for="password">Password</label>
+
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Create a strong password"
+               minlength="12"
+               maxlength="128"
+               autocomplete="new-password"
+               required>
+
+        <div class="strength-track">
+            <div id="strength-bar"></div>
+        </div>
+
+        <p id="strength-text"></p>
+
+        <label for="confirm-password">
+            Confirm Password
+        </label>
+
+        <input type="password"
+               id="confirm-password"
+               name="confirm_password"
+               placeholder="Confirm your password"
+               minlength="12"
+               maxlength="128"
+               autocomplete="new-password"
+               required>
+
+        <button type="submit" class="btn full">
+            Create Secure Account
+        </button>
+
+    </form>
+
+    <p class="auth-link">
+
+        Already have an account?
+
+        <a href="{{ url_for('auth.login') }}">
+            Login
+        </a>
+
+    </p>
+
+</div>
+
+{% endblock %}

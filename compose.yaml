@@ -1,0 +1,25 @@
+
+services:
+
+  cryptovault:
+
+    build: .
+
+    container_name: cryptovault
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./instance:/app/instance
+
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL

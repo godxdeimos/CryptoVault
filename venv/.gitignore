@@ -1,0 +1,60 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Database files
+instance/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Private files
+uploads/
+encrypted_files/
+decrypted_files/
+*.enc
+
+# Raw security reports
+reports/
+*ZAP-Report*
+zap_report.html
+bandit_report.json
+dependency_audit.json
+
+# Backups
+backup*/
+*.bak
+
+# Logs
+*.log
+logs/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+integrity_test.txt
+
+# Operating system files
+.DS_Store
+Thumbs.db

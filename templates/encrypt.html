@@ -1,0 +1,75 @@
+
+{% extends "base.html" %}
+
+{% block title %}Encrypt File | CryptoVault{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <div class="card-icon">🔒</div>
+
+    <h1>Encrypt Your File</h1>
+
+    <p>Protect your confidential information.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Select File</label>
+
+        <div class="upload-area">
+
+            <div class="card-icon">📁</div>
+
+            <input type="file"
+                   name="file"
+                   id="file"
+                   required>
+
+            <p>Maximum file size: 16 MB</p>
+
+        </div>
+
+        <label>Encryption Password</label>
+
+        <input type="password"
+               name="password"
+               id="password"
+               placeholder="Enter a strong password"
+               minlength="12"
+               maxlength="1024"
+               autocomplete="new-password"
+               required>
+
+        <div class="strength-track">
+            <div id="strength-bar"></div>
+        </div>
+
+        <p id="strength-text"></p>
+
+        <label>Confirm Password</label>
+
+        <input type="password"
+               name="confirm_password"
+               placeholder="Confirm your password"
+               autocomplete="new-password"
+               required>
+
+        <button type="submit" class="btn full">
+            🔒 Encrypt & Download
+        </button>
+
+    </form>
+
+    <div class="notice">
+        Remember your password. CryptoVault cannot
+        recover forgotten encryption passwords.
+    </div>
+
+</div>
+
+{% endblock %}
