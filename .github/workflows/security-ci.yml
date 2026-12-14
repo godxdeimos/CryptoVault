@@ -97,7 +97,23 @@ jobs:
           echo "::add-mask::$secret"
           docker run -d --name cryptovault-ci -e SECRET_KEY="$secret" -p 127.0.0.1:5000:5000 cryptovault:ci
           trap 'docker rm -f cryptovault-ci >/dev/null' EXIT
-          if ! curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:5000/login -o /dev/null; then
-            docker logs cryptovault-ci
-            exit 1
-          fi
+          # A published port may reset connections while Waitress initializes.
+          for attempt in $(seq 1 30); do
+            if [ "$(docker inspect --format '{{.State.Running}}' cryptovault-ci)" != "true" ]; then
+              echo "Container exited before becoming ready"
+              docker logs cryptovault-ci
+              exit 1
+            fi
+
+            if status=$(curl --silent --show-error --connect-timeout 2 --max-time 5 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:5000/login) && [ "$status" = "200" ]; then
+              echo "CryptoVault is ready (HTTP 200)"
+              exit 0
+            fi
+
+            echo "Waiting for application readiness (attempt $attempt/30)"
+            sleep 2
+          done
+
+          echo "CryptoVault did not become ready"
+          docker logs cryptovault-ci
+          exit 1
