@@ -6,6 +6,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '23 3 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -15,18 +17,18 @@ jobs:
 
   security-testing:
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
 
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
           cache: pip
@@ -35,10 +37,16 @@ jobs:
             requirements-dev.txt
 
       - name: Install dependencies
+        id: dependencies
         run: |
+          test -s requirements.txt
+          test -s requirements-dev.txt
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
           python -m pip check
+          python -m pytest --version
+          python -m bandit --version
+          python -m pip_audit --version
 
       - name: Python syntax validation
         run: |
@@ -49,33 +57,47 @@ jobs:
           python -m pytest tests/test_encryption.py tests/test_decryption.py -v
 
       - name: Application security tests
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           python -m pytest tests/test_security.py -v
 
       - name: Static security analysis
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           python -m bandit -r app.py auth.py security_features.py encryption database
 
       - name: Dependency vulnerability audit
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
-          python -m pip_audit
+          python -m pip_audit --strict
 
 
   container-build:
 
     needs: security-testing
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
 
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
       - name: Build CryptoVault container
         run: |
           docker build -t cryptovault:ci .
+
+      - name: Smoke test container
+        shell: bash
+        run: |
+          set -euo pipefail
+          secret=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
+          echo "::add-mask::$secret"
+          docker run -d --name cryptovault-ci -e SECRET_KEY="$secret" -p 127.0.0.1:5000:5000 cryptovault:ci
+          trap 'docker rm -f cryptovault-ci >/dev/null' EXIT
+          if ! curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:5000/login -o /dev/null; then
+            docker logs cryptovault-ci
+            exit 1
+          fi
